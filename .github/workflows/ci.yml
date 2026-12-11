@@ -119,7 +119,7 @@ jobs:
     runs-on: macos-latest
 
     env:
-      XCODE_VERSION: 16.3
+      XCODE_VERSION: 16.2
       TURBO_CACHE_DIR: .turbo/ios
       RCT_USE_RN_DEP: 1
       RCT_USE_PREBUILT_RNCORE: 1
@@ -160,4 +160,15 @@ jobs:
           bundle exec pod install --project-directory=ios
 
       - name: Build example for iOS
-        run: bun turbo run build:ios --cache-dir="${{ env.TURBO_CACHE_DIR }}"
+        working-directory: example
+        run: |
+          xcodebuild -workspace ios/example.xcworkspace \
+            -scheme example \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            LD_GENERATE_MAP_FILE=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
